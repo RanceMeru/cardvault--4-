@@ -1,0 +1,4 @@
+barcode,expected_result,notes
+CV-DEMO-001,found,Scanner Demo Pikachu — starts with 3 units and is safe to test with Check Info or Stock Out
+CV-DEMO-002,found,Scanner Demo ETB — starts with 2 units
+CV-TEST-NOT-FOUND,not_found,Use this to verify the red not-found path

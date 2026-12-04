@@ -1,0 +1,1 @@
+{"routes":[{"path":"/","title":"Into the Retroverse"},{"path":"/catalog","title":"Catalog"},{"path":"/catalog/:slug","title":"Inventory item"},{"path":"/staff","title":"Staff inventory workspace"},{"path":"/scan","title":"Barcode scanner"},{"path":"/scan-history","title":"Scan history"}]}

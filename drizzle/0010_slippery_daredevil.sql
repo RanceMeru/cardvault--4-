@@ -1,0 +1,1 @@
+ALTER TABLE `staff_accounts` MODIFY COLUMN `role` enum('staff','admin') NOT NULL DEFAULT 'staff';

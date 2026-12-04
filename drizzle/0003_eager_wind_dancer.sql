@@ -1,0 +1,2 @@
+ALTER TABLE `inventory_items` MODIFY COLUMN `itemType` enum('single','sealed','accessory','supplies','collectible','video_game','toy','anime_figure') NOT NULL DEFAULT 'single';--> statement-breakpoint
+ALTER TABLE `inventory_products` MODIFY COLUMN `itemType` enum('single','sealed','accessory','supplies','collectible','video_game','toy','anime_figure') NOT NULL DEFAULT 'single';

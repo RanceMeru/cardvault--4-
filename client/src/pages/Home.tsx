@@ -1,0 +1,62 @@
+import { Link } from "wouter";
+import { ArrowRight, CalendarDays, ChevronRight, Clock3, MapPin, ScanLine, ShieldCheck, Sparkles, Swords, Ticket, Zap } from "lucide-react";
+import { trpc } from "@/lib/trpc";
+import InventoryCard from "@/components/InventoryCard";
+
+function VaultMark({ small = false }: { small?: boolean }) {
+  return <div className={`relative grid place-items-center rounded-xl bg-gradient-to-br from-[#39e6c5] via-[#7d5cff] to-[#ff4fd8] text-[#100b20] shadow-[0_0_30px_rgba(57,230,197,.22)] ${small ? "h-8 w-8" : "h-10 w-10"}`}><span className={`font-display font-black ${small ? "text-base" : "text-xl"}`}>R</span><i className="absolute inset-1 rounded-lg border border-white/50" /></div>;
+}
+
+export default function Home() {
+  const catalogQuery = trpc.inventory.catalog.useQuery(undefined, { retry: false });
+  const catalog = catalogQuery.data ?? [];
+  const featured = catalog.filter(item => item.featured).slice(0, 4);
+
+  return (
+    <div className="min-h-screen overflow-hidden bg-[#0d0a19] text-white">
+      <div className="starfield fixed inset-0 pointer-events-none" />
+      <header className="relative z-20 mx-auto flex max-w-7xl items-center justify-between px-5 py-5 lg:px-8">
+        <Link href="/" className="flex items-center gap-3"><VaultMark /><span><b className="font-display text-lg tracking-tight">INTO THE RETROVERSE</b><em className="block text-[10px] font-bold not-italic uppercase tracking-[.22em] text-[#39e6c5]">cards · games · collectibles</em></span></Link>
+        <nav className="hidden items-center gap-7 text-sm font-medium text-white/70 md:flex"><a href="#visit" className="transition hover:text-white">Visit us</a><Link href="/catalog" className="transition hover:text-white">Catalog</Link><a href="#contact" className="transition hover:text-white">Contact</a></nav>
+        <Link href="/staff" className="holo-button rounded-full px-4 py-2 text-xs font-bold uppercase tracking-[.14em]">Staff access <ChevronRight className="h-3.5 w-3.5" /></Link>
+      </header>
+
+      <main className="relative z-10">
+        <section className="mx-auto max-w-7xl px-5 pb-20 pt-10 lg:px-8 lg:pb-28 lg:pt-16">
+          <div className="grid items-center gap-14 lg:grid-cols-[1.08fr_.92fr]">
+            <div>
+              <div className="inline-flex items-center gap-2 rounded-full border border-[#39e6c5]/25 bg-[#39e6c5]/10 px-3 py-1.5 text-xs font-semibold text-[#8ff7e2]"><span className="h-1.5 w-1.5 rounded-full bg-[#39e6c5] shadow-[0_0_12px_#39e6c5]" />YOUR LOCAL COLLECTIBLES SHOP</div>
+              <h1 className="mt-6 max-w-3xl font-display text-5xl font-black leading-[.92] tracking-[-.065em] sm:text-6xl lg:text-8xl">A little shop with <span className="holo-text">a lot</span> to discover.</h1>
+              <p className="mt-6 max-w-xl text-base leading-7 text-white/65 sm:text-lg">Into the Retroverse is a local video game and hobby store featuring a wide selection of retro games, trading cards, sealed products, toys, and anime figures. Browse what’s available online, then stop by and say hi.</p>
+              <div className="mt-8 flex flex-wrap gap-3"><Link href="/catalog" className="holo-button rounded-full px-5 py-3 text-sm font-bold">See what’s in the shop <ArrowRight className="h-4 w-4" /></Link><a href="#visit" className="rounded-full border border-white/15 bg-white/[.035] px-5 py-3 text-sm font-semibold text-white/80 transition hover:bg-white/10">Plan your visit</a></div>
+              <div className="mt-12 flex flex-wrap gap-7 border-t border-white/10 pt-6"><div><b className="font-display text-2xl">Cards</b><span className="block text-xs uppercase tracking-[.16em] text-white/45">singles & sealed</span></div><div><b className="font-display text-2xl">Games</b><span className="block text-xs uppercase tracking-[.16em] text-white/45">new & classic</span></div><div><b className="font-display text-2xl">More</b><span className="block text-xs uppercase tracking-[.16em] text-white/45">toys & figures</span></div></div>
+            </div>
+            <div className="relative mx-auto w-full max-w-lg">
+              <div className="absolute -inset-10 rounded-full bg-[#7d5cff]/20 blur-3xl" />
+              <div className="relative rounded-[2rem] border border-white/15 bg-[#17122b]/70 p-3 shadow-2xl backdrop-blur-sm">
+                <div className="scanline relative aspect-[.84] overflow-hidden rounded-[1.5rem] bg-[radial-gradient(circle_at_25%_18%,#39e6c5_0,transparent_20%),radial-gradient(circle_at_80%_80%,#ff4fd8_0,transparent_22%),linear-gradient(145deg,#262046,#120d25_60%,#080612)] p-5">
+                  <div className="absolute inset-3 rounded-[1.25rem] border border-white/20" />
+                  <div className="relative flex h-full flex-col justify-between"><div className="flex items-center justify-between"><VaultMark small /><span className="rounded-full border border-white/20 bg-black/20 px-3 py-1 text-[10px] font-bold uppercase tracking-[.18em] text-white/80">Local shop finds</span></div><div><p className="text-xs font-bold uppercase tracking-[.24em] text-[#8ff7e2]">On the shelves</p><h2 className="mt-2 font-display text-4xl font-black leading-none tracking-tight">CARDS<br />& MORE</h2><p className="mt-3 max-w-[13rem] text-xs leading-5 text-white/70">Singles, games, toys, and figures worth a closer look.</p></div><div className="flex items-end justify-between"><div className="rounded-xl bg-white/10 px-3 py-2 backdrop-blur"><p className="text-[9px] uppercase tracking-[.18em] text-white/55">Come browse</p><b className="font-display text-base">In person</b></div><Sparkles className="h-12 w-12 text-[#ffdc75] drop-shadow-[0_0_14px_rgba(255,220,117,.7)]" /></div></div>
+                </div>
+                <div className="flex items-center justify-between px-3 py-3"><span className="flex items-center gap-2 text-xs text-white/55"><span className="h-2 w-2 rounded-full bg-[#39e6c5]" /> Inventory sync active</span><Link href="/staff" className="text-xs font-bold text-[#39e6c5] hover:text-white">Open console →</Link></div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section className="relative border-y border-white/10 bg-white/[.025] py-4"><div className="mx-auto flex max-w-7xl gap-8 overflow-hidden px-5 text-xs font-bold uppercase tracking-[.22em] text-white/50 lg:px-8"><span>Trading cards</span><span>Video games</span><span>Toys</span><span>Anime figures</span><span>Sealed product</span><span>Supplies</span><span>Friendly trades</span></div></section>
+
+        <section className="mx-auto max-w-7xl px-5 pt-12 lg:px-8"><div className="rounded-[1.5rem] border border-[#39e6c5]/20 bg-gradient-to-r from-[#39e6c5]/[.09] via-[#17122b]/80 to-[#ff4fd8]/[.08] p-5 sm:p-7"><div className="flex flex-col gap-6 lg:flex-row lg:items-center lg:justify-between"><div className="max-w-xl"><p className="eyebrow">Selling or trading?</p><h2 className="mt-2 font-display text-2xl font-black tracking-tight sm:text-3xl">Bring your graded cards to the counter.</h2><p className="mt-2 text-sm leading-6 text-white/60">We buy cards from local collectors and make it easy to choose cash or store value.</p></div><div className="grid gap-3 sm:grid-cols-2 lg:min-w-[32rem]"><div className="rounded-xl border border-white/10 bg-black/20 p-4"><p className="text-[10px] font-bold uppercase tracking-[.16em] text-white/45">Cash offer</p><p className="mt-1 font-display text-3xl font-black text-white">70%</p><p className="mt-1 text-xs text-white/55">of current card value</p></div><div className="rounded-xl border border-[#39e6c5]/25 bg-[#39e6c5]/10 p-4"><p className="text-[10px] font-bold uppercase tracking-[.16em] text-[#8ff7e2]">Trade value</p><p className="mt-1 font-display text-3xl font-black text-[#8ff7e2]">100%</p><p className="mt-1 text-xs text-white/60">of current card value</p></div></div></div></div></section>
+
+        <section className="mx-auto max-w-7xl px-5 py-20 lg:px-8">
+          <div className="mb-8 flex flex-wrap items-end justify-between gap-4"><div><p className="eyebrow">Case highlights</p><h2 className="mt-2 font-display text-3xl font-black tracking-tight sm:text-4xl">Worth a closer look.</h2></div><Link href="/catalog" className="group flex items-center gap-2 text-sm font-semibold text-[#39e6c5]">See all inventory <ArrowRight className="h-4 w-4 transition group-hover:translate-x-1" /></Link></div>
+          {featured.length ? <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">{featured.map(item => <InventoryCard key={item.slug} item={item} />)}</div> : <div className="grid min-h-48 place-items-center rounded-[1.5rem] border border-dashed border-white/15 bg-white/[.025] text-center"><div><ScanLine className="mx-auto h-6 w-6 text-[#39e6c5]" /><p className="mt-3 font-display text-lg font-bold">The live case is being refreshed.</p><p className="mt-1 text-sm text-white/50">Check back soon, or visit the counter for today’s arrivals.</p></div></div>}
+        </section>
+
+        <section id="visit" className="mx-auto max-w-7xl px-5 pb-20 lg:px-8"><div className="grid overflow-hidden rounded-[2rem] border border-white/10 bg-[#17122b]/80 lg:grid-cols-[.9fr_1.1fr]"><div className="relative min-h-[21rem] overflow-hidden bg-[linear-gradient(140deg,#2e1f4e,#0f2e36_48%,#17122b)] p-7 sm:p-10"><div className="absolute -bottom-16 -left-8 h-56 w-56 rounded-full bg-[#39e6c5]/25 blur-3xl" /><div className="relative"><p className="eyebrow">Come say hi</p><h2 className="mt-2 max-w-xs font-display text-4xl font-black leading-none">Bring your binder. Stay for the community.</h2><div className="mt-8 flex max-w-sm items-start gap-3 text-sm leading-6 text-white/70"><MapPin className="mt-1 h-4 w-4 shrink-0 text-[#39e6c5]" /><span>825 W Valley Blvd<br />Colton, CA 92324<br /><a href="tel:+19092195019" className="text-[#8ff7e2] hover:text-white">(909) 219-5019</a></span></div><a href="https://www.google.com/maps/search/?api=1&query=825%20W%20Valley%20Blvd%2C%20Colton%2C%20CA%2092324" className="mt-7 inline-flex items-center gap-2 text-sm font-semibold text-[#8ff7e2] hover:text-white">Get directions <ArrowRight className="h-4 w-4" /></a></div></div><div className="p-7 sm:p-10"><div className="grid gap-7 sm:grid-cols-2"><div><Clock3 className="h-5 w-5 text-[#39e6c5]" /><h3 className="mt-3 font-display text-xl font-bold">Shop hours</h3><div className="mt-3 space-y-1 text-sm leading-6 text-white/60"><p>Monday <span className="float-right text-white">11 AM–8 PM</span></p><p>Tuesday <span className="float-right text-white">11 AM–8 PM</span></p><p>Wednesday <span className="float-right text-white">11 AM–8 PM</span></p><p>Thursday <span className="float-right text-[#ff9bb0]">Closed</span></p><p>Friday <span className="float-right text-white">11 AM–8 PM</span></p><p>Saturday <span className="float-right text-white">11 AM–8 PM</span></p><p>Sunday <span className="float-right text-white">11 AM–6 PM</span></p></div></div><div id="contact"><CalendarDays className="h-5 w-5 text-[#ffdc75]" /><h3 className="mt-3 font-display text-xl font-bold">Plan your visit</h3><div className="mt-3 space-y-2 text-sm leading-6 text-white/60"><p>Call ahead to confirm availability or ask about a specific item.</p><a href="tel:+19092195019" className="font-semibold text-[#8ff7e2] hover:text-white">(909) 219-5019</a></div></div></div><div className="mt-9 flex flex-wrap gap-2"><span className="tag"><Swords className="h-3.5 w-3.5" />Trade-friendly</span><span className="tag"><Ticket className="h-3.5 w-3.5" />Local shop</span><span className="tag"><ShieldCheck className="h-3.5 w-3.5" />Condition noted</span></div></div></div></section>
+
+        <section className="border-t border-white/10"><div className="mx-auto grid max-w-7xl gap-8 px-5 py-10 md:grid-cols-3 lg:px-8"><div className="md:col-span-2"><Link href="/" className="flex items-center gap-3"><VaultMark small /><span className="font-display text-base font-bold">INTO THE RETROVERSE</span></Link><p className="mt-4 max-w-md text-sm leading-6 text-white/50">A local counter for every kind of collector. Prices, stock, and trade records stay in sync so you can focus on what lands in the binder.</p></div><div className="md:text-right"><Link href="/staff" className="inline-flex items-center gap-2 text-sm font-semibold text-[#39e6c5]">Authorized inventory workspace <Zap className="h-4 w-4" /></Link><p className="mt-3 text-xs text-white/35">Inventory prices shown in USD. Please confirm item condition in store.</p></div></div></section>
+      </main>
+    </div>
+  );
+}

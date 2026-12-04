@@ -1,0 +1,1 @@
+ALTER TABLE `inventory_items` ADD `printingKey` varchar(512);

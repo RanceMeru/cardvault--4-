@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content="Into the Retroverse static demo — a local video game and hobby store." />
+    <meta name="theme-color" content="#0d0a19" />
+    <link rel="icon" href="./card-vault-mark.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="./styles.css" />
+    <title>Into the Retroverse — Static Demo</title>
+  </head>
+  <body>
+    <div class="stars"></div>
+    <header class="site-header">
+      <a class="brand" href="#top"><img src="./card-vault-mark.svg" alt="" /><span>Into the Retroverse<small>Video game & hobby store</small></span></a>
+      <nav><a href="#catalog">Catalog</a><a href="#trade">Buy & trade</a><button class="staff-link" data-open-staff>Staff demo</button></nav>
+    </header>
+
+    <main id="top">
+      <section class="hero wrap">
+        <div class="hero-copy"><p class="eyebrow">Colton, California · Demo storefront</p><h1>Good finds,<br /><em>close to home.</em></h1><p class="lead">Browse a sample of the cards, retro games, toys, anime figures, and sealed products available at Into the Retroverse.</p><div class="hero-actions"><a class="button primary" href="#catalog">Browse the catalog</a><a class="button ghost" href="#trade">How we buy & trade</a></div><p class="demo-note">Static demo only — inventory and staff actions are sample data.</p></div>
+        <div class="hero-orbit" aria-label="Sample collectibles"><div class="orbit-ring"></div><div class="floating-card card-one"><span>TCG</span><b>Pokémon</b><small>151 · Near mint</small></div><div class="floating-card card-two"><span>GAME</span><b>Chrono Trigger</b><small>SNES · Authentic</small></div><div class="floating-card card-three"><span>TCG</span><b>One Piece</b><small>OP-05 · Sealed</small></div><div class="planet">ITR</div></div>
+      </section>
+
+      <section id="catalog" class="wrap catalog-section"><div class="section-heading"><div><p class="eyebrow">Sample live inventory</p><h2>Find your next favorite.</h2></div><span id="result-count" class="result-count"></span></div><div class="toolbar"><label class="search"><span>⌕</span><input id="search" type="search" placeholder="Search cards, games, sets…" /></label><select id="category"><option value="all">All categories</option><option value="Card singles">Card singles</option><option value="Sealed cards">Sealed product</option><option value="Video games">Video games</option><option value="Toys">Toys</option><option value="Anime figures">Anime figures</option></select><select id="status"><option value="all">All availability</option><option value="In stock">In stock</option><option value="Low stock">Low stock</option></select></div><div id="product-grid" class="product-grid"></div></section>
+
+      <section id="trade" class="trade-section"><div class="wrap trade-grid"><div><p class="eyebrow">At the counter</p><h2>Sell for cash.<br /><em>Trade for more.</em></h2><p>Bring in your cards, games, and collectibles. We buy eligible items at 70% of their value and offer 100% trade value toward something new.</p><a class="button primary" href="tel:9092195019">Call (909) 219-5019</a></div><div class="hours-card"><p class="eyebrow">Visit the shop</p><h3>825 W Valley Blvd<br />Colton, CA 92324</h3><dl><div><dt>Mon–Wed</dt><dd>11 AM–8 PM</dd></div><div><dt>Thursday</dt><dd>Closed</dd></div><div><dt>Fri–Sat</dt><dd>11 AM–8 PM</dd></div><div><dt>Sunday</dt><dd>11 AM–6 PM</dd></div></dl></div></div></section>
+    </main>
+
+    <div id="product-modal" class="modal" hidden><div class="modal-backdrop" data-close-modal></div><article class="modal-card"><button class="close" data-close-modal aria-label="Close">×</button><div id="modal-content"></div></article></div>
+    <div id="staff-modal" class="modal" hidden><div class="modal-backdrop" data-close-staff></div><article class="modal-card staff-card"><button class="close" data-close-staff aria-label="Close">×</button><p class="eyebrow">Demo workspace</p><h2>Staff inventory preview</h2><p class="muted">This is a front-end-only demonstration. Nothing is saved to a database.</p><form id="add-form"><div class="form-grid"><label>Item name<input name="name" required placeholder="e.g. Pokémon 151 ETB" /></label><label>Category<select name="category"><option>Card singles</option><option>Sealed cards</option><option>Video games</option><option>Toys</option><option>Anime figures</option></select></label><label>Price<input name="price" type="number" min="0" step="0.01" required placeholder="0.00" /></label><label>Quantity<input name="quantity" type="number" min="0" value="1" required /></label></div><button class="button primary" type="submit">Add sample item</button></form><p id="staff-message" class="success" hidden></p></article></div>
+    <footer><div class="wrap"><span>© 2026 Into the Retroverse</span><span>Static GitHub Pages demo · No real account or inventory access</span></div></footer>
+    <script src="./app.js"></script>
+  </body>
+</html>

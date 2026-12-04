@@ -1,0 +1,22 @@
+services:
+  db:
+    image: mysql:8.4
+    container_name: into-retroverse-db
+    restart: unless-stopped
+    environment:
+      MYSQL_DATABASE: cardvault
+      MYSQL_USER: cardvault
+      MYSQL_PASSWORD: cardvault
+      MYSQL_ROOT_PASSWORD: local-root-password
+    ports:
+      - "3306:3306"
+    volumes:
+      - into-retroverse-mysql:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-u", "cardvault", "-pcardvault"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+volumes:
+  into-retroverse-mysql:
