@@ -45,6 +45,7 @@ export type ScryfallCardResult = {
 };
 
 const cache = new Map<string, { expiresAt: number; results: ScryfallCardResult[] }>();
+const cardCache = new Map<string, { expiresAt: number; result: ScryfallCardResult | null }>();
 let nextAllowedRequestAt = 0;
 let requestQueue = Promise.resolve();
 
@@ -105,4 +106,18 @@ export async function searchScryfallCards(query: string, limit = 12): Promise<Sc
   const results = (payload?.data || []).slice(0, Math.min(limit, 20)).map(normalizeCard);
   cache.set(cacheKey, { expiresAt: Date.now() + CACHE_TTL_MS, results });
   return results;
+}
+
+export async function getScryfallCardById(id: string): Promise<ScryfallCardResult | null> {
+  const normalized = id.trim();
+  if (!normalized) return null;
+  const cached = cardCache.get(normalized);
+  if (cached && cached.expiresAt > Date.now()) return cached.result;
+  await waitForRateLimit();
+  const response = await fetch(`${SCRYFALL_API}/cards/${encodeURIComponent(normalized)}`, { headers: { "User-Agent": USER_AGENT, Accept: "application/json" } });
+  if (response.status === 404) { cardCache.set(normalized, { expiresAt: Date.now() + CACHE_TTL_MS, result: null }); return null; }
+  if (!response.ok) throw new Error(`Scryfall lookup failed (${response.status})`);
+  const result = normalizeCard(await response.json() as ScryfallApiCard);
+  cardCache.set(normalized, { expiresAt: Date.now() + CACHE_TTL_MS, result });
+  return result;
 }

@@ -1,5 +1,5 @@
 import { createHash, randomBytes, scryptSync, timingSafeEqual } from "crypto";
-import { and, desc, eq, gte, lte, like, or, sql } from "drizzle-orm";
+import { and, desc, eq, gte, inArray, isNull, lte, like, ne, or, sql } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/mysql2";
 import { nanoid } from "nanoid";
 import {
@@ -25,6 +25,7 @@ import {
   referenceInventory,
 } from "../drizzle/schema";
 import { ENV } from "./_core/env";
+import { getScryfallCardById } from "./scryfall";
 
 let _db: ReturnType<typeof drizzle> | null = null;
 type DbExecutor = any;
@@ -53,8 +54,23 @@ function statusFor(quantity: number, reorderPoint: number): StockStatus {
 function safeSlug(value: string) {
   return value.toLowerCase().trim().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 150);
 }
-function catalogRow(item: typeof inventoryItems.$inferSelect) {
-  return { ...item, variantName: item.variantName ?? "", cardSet: item.cardSet ?? "", rarity: item.rarity ?? "", description: item.description ?? "" };
+function catalogRow(item: typeof inventoryItems.$inferSelect, resolvedImageUrl?: string | null) {
+  return { ...item, variantName: item.variantName ?? "", cardSet: item.cardSet ?? "", rarity: item.rarity ?? "", description: item.description ?? "", imageUrl: item.imageUrl ?? resolvedImageUrl ?? null };
+}
+async function catalogRowsWithPrintingImages(items: Array<typeof inventoryItems.$inferSelect>) {
+  const keys = Array.from(new Set(items.filter(item => !item.imageUrl && item.printingKey).map(item => item.printingKey as string)));
+  if (!keys.length) return items.map(item => catalogRow(item));
+  const db = requireDb(await getDb());
+  const printings = await db.select({ catalogKey: cardPrintings.catalogKey, imageUrl: cardPrintings.imageUrl }).from(cardPrintings).where(inArray(cardPrintings.catalogKey, keys));
+  const images = new Map(printings.map(printing => [printing.catalogKey, printing.imageUrl]));
+  for (const item of items) {
+    if (item.imageUrl || !item.printingKey || images.get(item.printingKey)) continue;
+    if (item.printingKey.startsWith("scryfall:")) {
+      const card = await getScryfallCardById(item.printingKey.slice("scryfall:".length));
+      if (card?.imageUrl) images.set(item.printingKey, card.imageUrl);
+    }
+  }
+  return items.map(item => catalogRow(item, item.printingKey ? images.get(item.printingKey) : null));
 }
 function isDuplicate(error: unknown) {
   const message = error instanceof Error ? error.message : String(error);
@@ -174,12 +190,13 @@ export async function getUserByOpenId(openId: string) {
 
 export async function getCatalog() {
   const db = requireDb(await getDb());
-  return (await db.select().from(inventoryItems).orderBy(desc(inventoryItems.featured), desc(inventoryItems.updatedAt)).limit(250)).map(catalogRow);
+  return catalogRowsWithPrintingImages(await db.select().from(inventoryItems).where(and(isNull(inventoryItems.archivedAt), ne(inventoryItems.status, "sold_out"))).orderBy(desc(inventoryItems.featured), desc(inventoryItems.updatedAt)).limit(250));
 }
 export async function getCatalogItem(slug: string) {
   const db = requireDb(await getDb());
-  const item = (await db.select().from(inventoryItems).where(eq(inventoryItems.slug, slug)).limit(1))[0];
-  return item ? catalogRow(item) : null;
+  const item = (await db.select().from(inventoryItems).where(and(eq(inventoryItems.slug, slug), isNull(inventoryItems.archivedAt), ne(inventoryItems.status, "sold_out"))).limit(1))[0];
+  if (!item) return null;
+  return (await catalogRowsWithPrintingImages([item]))[0];
 }
 
 function csvRows(text: string) {
@@ -285,12 +302,12 @@ export async function importReferenceInventoryCsv(text: string, actorOpenId: str
   return { imported };
 }
 async function findItem(tx: DbExecutor, id: number, lock = false) {
-  let query = tx.select().from(inventoryItems).where(eq(inventoryItems.id, id)).limit(1);
+  let query = tx.select().from(inventoryItems).where(and(eq(inventoryItems.id, id), isNull(inventoryItems.archivedAt), ne(inventoryItems.status, "sold_out"))).limit(1);
   if (lock) query = query.for("update");
   return (await query)[0] ?? null;
 }
 async function findItemBySku(tx: DbExecutor, sku: string, lock = false) {
-  let query = tx.select().from(inventoryItems).where(eq(inventoryItems.sku, sku)).limit(1);
+  let query = tx.select().from(inventoryItems).where(and(eq(inventoryItems.sku, sku), isNull(inventoryItems.archivedAt), ne(inventoryItems.status, "sold_out"))).limit(1);
   if (lock) query = query.for("update");
   return (await query)[0] ?? null;
 }
@@ -298,14 +315,14 @@ async function findItemBySku(tx: DbExecutor, sku: string, lock = false) {
 export async function getInventoryDashboard() {
   const db = requireDb(await getDb());
   const [items, recentEvents, recentTrades, connections] = await Promise.all([
-    db.select().from(inventoryItems).orderBy(desc(inventoryItems.updatedAt)).limit(250),
+    db.select().from(inventoryItems).where(and(isNull(inventoryItems.archivedAt), ne(inventoryItems.status, "sold_out"))).orderBy(desc(inventoryItems.updatedAt)).limit(250),
     db.select().from(inventoryEvents).orderBy(desc(inventoryEvents.createdAt)).limit(12),
     db.select().from(trades).orderBy(desc(trades.createdAt)).limit(6),
     db.select().from(integrationClients).orderBy(desc(integrationClients.createdAt)).limit(12),
   ]);
   const lowStock = items.filter(item => item.status === "low_stock" || item.status === "sold_out");
   return {
-    items: items.map(catalogRow), recentEvents, recentTrades,
+    items: items.map(item => catalogRow(item)), recentEvents, recentTrades,
     connections: connections.map(({ keyHash, ...connection }) => connection),
     summary: { skuCount: items.length, unitsOnHand: items.reduce((sum, item) => sum + item.quantity, 0), lowStockCount: lowStock.length, inventoryValueCents: items.reduce((sum, item) => sum + item.priceCents * item.quantity, 0) },
   };
@@ -432,18 +449,38 @@ async function applyChangeInTx(tx: DbExecutor, input: InventoryChangeInput) {
   if (input.action === "price_change" && input.priceCents === undefined) throw new Error("Price updates require a new price");
   const supplied = input.quantityDelta ?? 0;
   if ((input.action === "addition" || input.action === "trade_in" || input.action === "removal" || input.action === "trade_out") && (!Number.isInteger(supplied) || supplied <= 0)) throw new Error("This inventory movement requires a positive whole-unit quantity");
+  if (input.action === "removal" && item.quantity === 0) {
+    const archivedAt = new Date();
+    await appendEvent(tx, { itemId: item.id, eventType: "removal", quantityDelta: 0, previousPriceCents: item.priceCents, priceCents: item.priceCents, reason: `Archived zero-stock record: ${input.reason || "Staff removal request"}`, source: input.source || "staff-archive", externalRef: input.externalRef || null, integrationClientId: input.integrationClientId || null, actorOpenId: input.actorOpenId, metadata: input.metadata || null });
+    await tx.update(inventoryItems).set({ archivedAt, updatedAt: archivedAt }).where(eq(inventoryItems.id, item.id));
+    return { ...catalogRow(item), archivedAt };
+  }
   const delta = input.action === "removal" || input.action === "trade_out" ? -Math.abs(supplied) : input.action === "addition" || input.action === "trade_in" ? Math.abs(supplied) : supplied;
   const quantity = item.quantity + delta;
   if (quantity < 0) throw new Error(`Insufficient stock: ${item.name} has ${item.quantity} on hand`);
   const priceCents = input.priceCents ?? item.priceCents;
   const status = statusFor(quantity, item.reorderPoint);
+  const archivedAt = input.action === "removal" && quantity === 0 ? new Date() : null;
   await appendEvent(tx, { itemId: item.id, eventType: input.action, quantityDelta: delta, previousPriceCents: item.priceCents, priceCents, reason: input.reason || null, source: input.source || "staff", externalRef: input.externalRef || null, integrationClientId: input.integrationClientId || null, actorOpenId: input.actorOpenId, metadata: input.metadata || null });
-  await tx.update(inventoryItems).set({ quantity, priceCents, status, updatedAt: new Date() }).where(eq(inventoryItems.id, item.id));
-  return { ...catalogRow(item), quantity, priceCents, status };
+  await tx.update(inventoryItems).set({ quantity, priceCents, status, archivedAt: archivedAt || item.archivedAt, updatedAt: archivedAt || new Date() }).where(eq(inventoryItems.id, item.id));
+  return { ...catalogRow(item), quantity, priceCents, status, archivedAt };
 }
 export async function applyInventoryChange(input: InventoryChangeInput) {
   const db = requireDb(await getDb());
   return db.transaction(async tx => applyChangeInTx(tx, input));
+}
+
+export async function archiveInventoryItem(input: { itemId: number; reason: string; actorOpenId: string }) {
+  const db = requireDb(await getDb());
+  return db.transaction(async tx => {
+    const item = await findItem(tx, input.itemId, true);
+    if (!item) throw new Error("Inventory item not found");
+    if (item.archivedAt) throw new Error("This inventory record is already archived");
+    if (item.quantity !== 0) throw new Error("Only records with 0 on hand can be archived");
+    await appendEvent(tx, { itemId: item.id, eventType: "removal", quantityDelta: 0, previousPriceCents: item.priceCents, priceCents: item.priceCents, reason: `Archived record: ${input.reason.trim()}`, source: "staff-archive", externalRef: null, integrationClientId: null, actorOpenId: input.actorOpenId });
+    await tx.update(inventoryItems).set({ archivedAt: new Date(), updatedAt: new Date() }).where(eq(inventoryItems.id, item.id));
+    return { id: item.id, archived: true };
+  });
 }
 
 export type TradeInput = { intakeValueCents: number; outgoingValueCents: number; cashDifferenceCents: number; notes?: string; lines: Array<{ itemId: number; direction: "incoming" | "outgoing"; quantity: number; condition: ItemCondition; assessedCents: number }>; };

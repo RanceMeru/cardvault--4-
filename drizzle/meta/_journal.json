@@ -92,6 +92,13 @@
       "when": 1796089418216,
       "tag": "0012_steady_human_torch",
       "breakpoints": true
+    },
+    {
+      "idx": 13,
+      "version": "5",
+      "when": 1796436590541,
+      "tag": "0013_safe_inventory_archive",
+      "breakpoints": true
     }
   ]
 }

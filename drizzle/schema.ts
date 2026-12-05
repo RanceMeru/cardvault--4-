@@ -83,6 +83,7 @@ export const inventoryItems = mysqlTable("inventory_items", {
   description: text("description"),
   imageUrl: varchar("imageUrl", { length: 512 }),
   printingKey: varchar("printingKey", { length: 512 }),
+  archivedAt: timestamp("archivedAt"),
   createdAt: timestamp("createdAt").defaultNow().notNull(),
   updatedAt: timestamp("updatedAt").defaultNow().onUpdateNow().notNull(),
 }, table => [

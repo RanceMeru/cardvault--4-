@@ -5,7 +5,7 @@ import { STAFF_COOKIE_NAME } from "@shared/const";
 import { getSessionCookieOptions } from "./_core/cookies";
 import { systemRouter } from "./_core/systemRouter";
 import { adminProcedure, protectedProcedure, publicProcedure, router, staffProcedure } from "./_core/trpc";
-import { applyInventoryChange, authenticateStaff, bulkUpdatePrices, createIntegration, createInventoryItem, createStaffAccount, exportScanHistoryCsv, getCatalog, getCatalogItem, getInventoryDashboard, getRecentScans, getScanHistory, getStaffAccountById, getStaffActivity, importCardPrintingsCsv, importReferenceInventoryCsv, listStaffAccounts, logoutStaff, performScan, recordTrade, resetStaffPassword, revokeIntegration, rotateIntegration, searchCardPrintings, searchReferenceInventory, setStaffAccountActive, undoLastScan } from "./db";
+import { applyInventoryChange, archiveInventoryItem, authenticateStaff, bulkUpdatePrices, createIntegration, createInventoryItem, createStaffAccount, exportScanHistoryCsv, getCatalog, getCatalogItem, getInventoryDashboard, getRecentScans, getScanHistory, getStaffAccountById, getStaffActivity, importCardPrintingsCsv, importReferenceInventoryCsv, listStaffAccounts, logoutStaff, performScan, recordTrade, resetStaffPassword, revokeIntegration, rotateIntegration, searchCardPrintings, searchReferenceInventory, setStaffAccountActive, undoLastScan } from "./db";
 import { searchScryfallCards } from "./scryfall";
 import { searchProducts } from "./productLookup";
 
@@ -41,6 +41,7 @@ export const appRouter = router({
     dashboard: staffProcedure.query(() => getInventoryDashboard()),
     create: staffProcedure.input(itemInput).mutation(({ input, ctx }) => createInventoryItem(input, ctx.user.openId)),
     change: staffProcedure.input(inventoryChangeInput).mutation(({ input, ctx }) => applyInventoryChange({ ...input, actorOpenId: ctx.user.openId })),
+    archive: staffProcedure.input(z.object({ itemId: z.number().int().positive(), reason: z.string().trim().min(3).max(255) })).mutation(({ input, ctx }) => archiveInventoryItem({ ...input, actorOpenId: ctx.user.openId })),
     bulkPrice: staffProcedure.input(z.object({ itemIds: z.array(z.number().int().positive()).min(1).max(250), percentDelta: z.number().min(-90).max(500), reason: z.string().min(3).max(255) })).mutation(({ input, ctx }) => bulkUpdatePrices(input.itemIds, input.percentDelta, ctx.user.openId, input.reason)),
     trade: staffProcedure.input(z.object({
       intakeValueCents: z.number().int().min(0), outgoingValueCents: z.number().int().min(0), cashDifferenceCents: z.number().int().min(-100000000).max(100000000), notes: z.string().max(3000).optional(), lines: z.array(z.object({ itemId: z.number().int().positive(), direction: z.enum(["incoming", "outgoing"]), quantity: z.number().int().positive(), condition: conditionSchema, assessedCents: z.number().int().min(0) })).min(1),
