@@ -9,7 +9,7 @@ import { applyInventoryChange, archiveInventoryItem, authenticateStaff, bulkUpda
 import { searchScryfallCards } from "./scryfall";
 import { searchProducts } from "./productLookup";
 
-const conditionSchema = z.enum(["mint", "near_mint", "light_played", "moderately_played"]);
+const conditionSchema = z.enum(["mint", "near_mint", "light_played", "moderately_played", "heavily_played"]);
 const itemTypeSchema = z.enum(["single", "sealed", "accessory", "supplies", "collectible", "video_game", "toy", "anime_figure"]);
 const itemInput = z.object({
   name: z.string().min(2).max(255), productName: z.string().max(255).optional(), variantName: z.string().max(128).optional(), sku: z.string().max(96).optional(), game: z.string().min(2).max(96), cardSet: z.string().max(128).optional(), rarity: z.string().max(64).optional(), condition: conditionSchema, itemType: itemTypeSchema, quantity: z.number().int().min(0).max(99999), reorderPoint: z.number().int().min(0).max(9999), priceCents: z.number().int().min(0).max(100000000), featured: z.boolean().optional(), description: z.string().max(5000).optional(), imageUrl: z.string().max(512).refine(value => value.startsWith("/manus-storage/") || value.startsWith("/local-storage/") || value.startsWith("https://"), "Image must use HTTPS or project storage").optional(), printingKey: z.string().max(512).optional(),
@@ -57,7 +57,7 @@ export const appRouter = router({
     search: staffProcedure.input(z.object({ q: z.string().trim().min(2).max(160), limit: z.number().int().min(1).max(20).default(12) })).query(({ input }) => searchScryfallCards(input.q, input.limit)),
   }),
   productLookup: router({
-    search: staffProcedure.input(z.object({ provider: z.enum(["video_game", "pokemon", "one_piece"]), q: z.string().trim().min(2).max(160) })).query(({ input }) => searchProducts(input.provider, input.q)),
+    search: staffProcedure.input(z.object({ provider: z.enum(["video_game", "pokemon", "one_piece", "tcgplayer"]), q: z.string().trim().min(2).max(160) })).query(({ input }) => searchProducts(input.provider, input.q)),
   }),
   referenceCatalog: router({
     search: staffProcedure.input(z.object({ q: z.string().max(160).optional(), category: z.enum(["card", "video_game", "sealed", "toy", "anime_figure", "accessory", "other"]).optional(), setName: z.string().max(160).optional(), condition: z.string().max(96).optional(), limit: z.number().int().min(1).max(250).default(100) })).query(({ input }) => searchReferenceInventory(input)),

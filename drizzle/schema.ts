@@ -46,7 +46,7 @@ export const staffSessions = mysqlTable("staff_sessions", {
 ]);
 
 export const itemTypes = ["single", "sealed", "accessory", "supplies", "collectible", "video_game", "toy", "anime_figure"] as const;
-export const itemConditions = ["mint", "near_mint", "light_played", "moderately_played"] as const;
+export const itemConditions = ["mint", "near_mint", "light_played", "moderately_played", "heavily_played"] as const;
 export const stockStatuses = ["in_stock", "low_stock", "sold_out", "incoming"] as const;
 export const eventTypes = ["addition", "removal", "price_change", "trade_in", "trade_out", "sync"] as const;
 

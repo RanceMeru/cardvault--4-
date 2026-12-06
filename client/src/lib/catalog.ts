@@ -7,7 +7,7 @@ export type CatalogItem = {
   game: string;
   cardSet: string;
   rarity: string;
-  condition: "mint" | "near_mint" | "light_played" | "moderately_played";
+  condition: "mint" | "near_mint" | "light_played" | "moderately_played" | "heavily_played";
   itemType: "single" | "sealed" | "accessory" | "supplies" | "collectible" | "video_game" | "toy" | "anime_figure";
   quantity: number;
   reorderPoint: number;
